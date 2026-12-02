@@ -230,7 +230,7 @@ const More = ({ navigation }) => {
             {['manish.dalotra@techstriker.com', 'fabuikema@gmail.com'].includes(email?.toLowerCase()) && (
             <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Announcements')} >
                 <View style={styles.left}>
-                <Image source={require('../../images/ArticleIcon.png')} style={styles.icon} />
+                <Image source={require('../../images/manage_announcements_icon.png')} style={styles.icon} />
                 <Text allowFontScaling={false} style={styles.text}>Manage Announcements</Text>
                 </View>
                 <Image source={require('../../images/left_arrow.png')} style={styles.Leftarrow} />
@@ -240,7 +240,7 @@ const More = ({ navigation }) => {
 
             <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('AnnouncementsListing')} >
                 <View style={styles.left}>
-                    <Image source={require('../../images/customer_listing_blog.png')} style={styles.icon} />
+                    <Image source={require('../../images/listing_announcements_icon.png')} style={styles.icon} />
                     <Text allowFontScaling={false} style={styles.text}>Announcements Listing</Text>
                 </View>
                 <Image source={require('../../images/left_arrow.png')} style={styles.Leftarrow} />
