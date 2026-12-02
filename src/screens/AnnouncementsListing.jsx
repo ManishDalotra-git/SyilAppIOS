@@ -812,7 +812,7 @@ const AnnouncementsListing = ({navigation}) => {
           onPress={() => navigation.goBack()}>
 
           <Image
-            source={require('../../images/left_arrow.png')}
+            source={require('../../images/circle_arrow.png')}
             style={styles.arrowIcon}
           />
         </TouchableOpacity>
@@ -998,29 +998,30 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    height: 65,
+    
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 5,
+    marginBottom: 20,
+    marginTop: 0,
   },
 
   headerBackButton: {
-    padding: 5,
+    padding: 0,
     marginRight: 12,
   },
 
   arrowIcon: {
-    width: 22,
-    height: 22,
+    width: 32,
+    height: 32,
     resizeMode: 'contain',
-    transform: [{rotate: '180deg'}],
   },
 
   headerTitle: {
     fontSize: 22,
     fontWeight: '700',
     color: '#000000',
-    flex: 1,
+    width: '77%',
+    textAlign: 'center',
   },
 
   list: {

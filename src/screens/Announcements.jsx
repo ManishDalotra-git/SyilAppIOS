@@ -310,7 +310,7 @@ const Announcements = ({navigation}) => {
             onPress={() => navigation.goBack()}
             style={styles.headerBackButton}>
             <Image
-              source={require('../../images/left_arrow.png')}
+              source={require('../../images/circle_arrow.png')}
               style={styles.arrowIcon}
             />
           </TouchableOpacity>
@@ -482,33 +482,33 @@ const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'ios' ? 12 : 25,
+    paddingTop: Platform.OS === 'ios' ? 0 : 25,
     paddingBottom: 50,
   },
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 25,
-    marginTop: 5,
+    marginBottom: 20,
   },
 
   headerBackButton: {
     marginRight: 15,
-    padding: 5,
+    padding: 0,
   },
 
   arrowIcon: {
-    width: 22,
-    height: 22,
+    width: 32,
+    height: 32,
     resizeMode: 'contain',
-    transform: [{rotate: '180deg'}],
   },
 
   headerTitle: {
     fontSize: 22,
     fontWeight: '700',
     color: '#000000',
+    textAlign: 'center',
+    width: '72%',
   },
 
   subheading: {
