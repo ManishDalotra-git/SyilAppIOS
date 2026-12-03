@@ -820,7 +820,7 @@ const AnnouncementsListing = ({navigation}) => {
         <Text
           allowFontScaling={false}
           style={styles.headerTitle}>
-          Announcements Listing
+          Social Feed
         </Text>
       </View>
 
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#000000',
-    width: '77%',
+    width: '75%',
     textAlign: 'center',
   },
 
