@@ -241,7 +241,7 @@ const More = ({ navigation }) => {
             <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('AnnouncementsListing')} >
                 <View style={styles.left}>
                     <Image source={require('../../images/listing_announcements_icon.png')} style={styles.icon} />
-                    <Text allowFontScaling={false} style={styles.text}>Announcements Listing</Text>
+                    <Text allowFontScaling={false} style={styles.text}>Social Feed</Text>
                 </View>
                 <Image source={require('../../images/left_arrow.png')} style={styles.Leftarrow} />
             </TouchableOpacity>
