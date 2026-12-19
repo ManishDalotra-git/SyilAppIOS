@@ -144,7 +144,7 @@ const OwnerTickets = ({navigation}) => {
             normalizedEmail === 'fab@syil.com'
           ) {
             senderActorId = '34789817';
-            console.log('Frans owner ID mapping applied');
+            console.log('Frans owner ID mapping applied'); 
           } else {
             console.log('Calling get-owner-id API...');
 
