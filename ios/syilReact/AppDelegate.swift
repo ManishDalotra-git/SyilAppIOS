@@ -1,63 +1,3 @@
-// import UIKit
-// import React
-// import React_RCTAppDelegate
-// import ReactAppDependencyProvider
-// import FirebaseCore
-// import FirebaseMessaging
-// import UserNotifications
-
-// @main
-// class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-//   var window: UIWindow?
-
-//   var reactNativeDelegate: ReactNativeDelegate?
-//   var reactNativeFactory: RCTReactNativeFactory?
-
-//   func application(
-//     _ application: UIApplication,
-//     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
-//   ) -> Bool {
-//      FirebaseApp.configure()
-
-// UNUserNotificationCenter.current().delegate = self
-// application.registerForRemoteNotifications()
-
-//     let delegate = ReactNativeDelegate()
-//     let factory = RCTReactNativeFactory(delegate: delegate)
-//     delegate.dependencyProvider = RCTAppDependencyProvider()
-
-//     reactNativeDelegate = delegate
-//     reactNativeFactory = factory
-
-//     window = UIWindow(frame: UIScreen.main.bounds)
-
-//     factory.startReactNative(
-//       withModuleName: "syilReact",
-//       in: window,
-//       launchOptions: launchOptions
-//     )
-
-//     return true
-//   }
-// }
-
-// class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
-//   override func sourceURL(for bridge: RCTBridge) -> URL? {
-//     self.bundleURL()
-//   }
-
-//   override func bundleURL() -> URL? {
-// #if DEBUG
-//     RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
-// #else
-//     Bundle.main.url(forResource: "main", withExtension: "jsbundle")
-// #endif
-//   }
-// }
-
-
-
-
 import UIKit
 import React
 import React_RCTAppDelegate
@@ -68,70 +8,78 @@ import UserNotifications
 @main
 class AppDelegate: UIResponder,
                    UIApplicationDelegate,
-                   UNUserNotificationCenterDelegate {
+                   UNUserNotificationCenterDelegate { 
 
-  var window: UIWindow?
+    var window: UIWindow?
 
-  var reactNativeDelegate: ReactNativeDelegate?
-  var reactNativeFactory: RCTReactNativeFactory?
+    var reactNativeDelegate: ReactNativeDelegate?
+    var reactNativeFactory: RCTReactNativeFactory?
 
-  func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions:
-      [UIApplication.LaunchOptionsKey: Any]? = nil
-  ) -> Bool {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions:
+            [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
 
-    // Initialize Firebase using GoogleService-Info.plist
-    FirebaseApp.configure()
+        // Initialize Firebase
+        FirebaseApp.configure()
 
-    // Allows notification handling while app is open
-    UNUserNotificationCenter.current().delegate = self
+        // Handle notifications while the app is in the foreground
+        UNUserNotificationCenter.current().delegate = self
 
-    let delegate = ReactNativeDelegate()
-    let factory = RCTReactNativeFactory(delegate: delegate)
+        let delegate = ReactNativeDelegate()
+        let factory = RCTReactNativeFactory(delegate: delegate)
 
-    delegate.dependencyProvider = RCTAppDependencyProvider()
+        delegate.dependencyProvider = RCTAppDependencyProvider()
 
-    reactNativeDelegate = delegate
-    reactNativeFactory = factory
+        reactNativeDelegate = delegate
+        reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
+        return true
+    }
 
-    factory.startReactNative(
-      withModuleName: "syilReact",
-      in: window,
-      launchOptions: launchOptions
-    )
+    // Configure the scene lifecycle
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
 
-    return true
-  }
+        let configuration = UISceneConfiguration(
+            name: "Default Configuration",
+            sessionRole: connectingSceneSession.role
+        )
 
-  // Show notification banner/sound while app is open
-  func userNotificationCenter(
-    _ center: UNUserNotificationCenter,
-    willPresent notification: UNNotification,
-    withCompletionHandler completionHandler:
-      @escaping (UNNotificationPresentationOptions) -> Void
-  ) {
-    completionHandler([.banner, .sound, .badge])
-  }
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
+    }
+
+    // Show notifications while the app is open
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler:
+            @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound, .badge])
+    }
 }
 
 class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
 
-  override func sourceURL(for bridge: RCTBridge) -> URL? {
-    self.bundleURL()
-  }
+    override func sourceURL(for bridge: RCTBridge) -> URL? {
+        self.bundleURL()
+    }
 
-  override func bundleURL() -> URL? {
+    override func bundleURL() -> URL? {
 #if DEBUG
-    RCTBundleURLProvider.sharedSettings()
-      .jsBundleURL(forBundleRoot: "index")
+        RCTBundleURLProvider.sharedSettings()
+            .jsBundleURL(forBundleRoot: "index")
 #else
-    Bundle.main.url(
-      forResource: "main",
-      withExtension: "jsbundle"
-    )
+        Bundle.main.url(
+            forResource: "main",
+            withExtension: "jsbundle"
+        )
 #endif
-  }
+    }
 }

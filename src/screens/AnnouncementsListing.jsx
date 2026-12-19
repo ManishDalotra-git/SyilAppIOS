@@ -1,4 +1,3 @@
-
 import React, {useCallback, useState} from 'react';
 import {
   View,
@@ -54,6 +53,13 @@ const AnnouncementsListing = ({navigation}) => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [playingMediaId, setPlayingMediaId] = useState(null);
   const [downloadingMediaId, setDownloadingMediaId] = useState(null);
+
+  // Search and filters
+  const [searchText, setSearchText] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('');
+  const [dateSort, setDateSort] = useState('');
+  const [alphabetSort, setAlphabetSort] = useState('');
+  const [filterModalType, setFilterModalType] = useState(null);
 
   const mediaWidth = Dimensions.get('window').width - 64;
 
@@ -116,6 +122,184 @@ const AnnouncementsListing = ({navigation}) => {
     }, []),
   );
 
+  // Announcement date helpers and filter options
+  const getAnnouncementDate = item => {
+    const rawDate = item.created_at || item.updated_at || item.date;
+
+    if (!rawDate) {
+      return null;
+    }
+
+    const parsedDate = new Date(rawDate);
+
+    return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
+  };
+
+  const monthOptions = Array.from(
+    new Map(
+      announcements
+        .map(item => getAnnouncementDate(item))
+        .filter(Boolean)
+        .map(date => {
+          const key = `${date.getFullYear()}-${String(
+            date.getMonth() + 1,
+          ).padStart(2, '0')}`;
+
+          return [
+            key,
+            {
+              value: key,
+              label: date.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric',
+              }),
+            },
+          ];
+        }),
+    ).values(),
+  );
+
+  // Search, Date Range and Sorting
+  const filteredAnnouncements = (() => {
+    let result = [...announcements];
+
+    // Search by title and description
+    if (searchText.trim()) {
+      const search = searchText.trim().toLowerCase();
+
+      result = result.filter(item =>
+        `${item.title || ''} ${item.description || ''}`
+          .toLowerCase()
+          .includes(search),
+      );
+    }
+
+    // Filter by selected month and year
+    if (selectedMonth) {
+      result = result.filter(item => {
+        const date = getAnnouncementDate(item);
+
+        if (!date) {
+          return false;
+        }
+
+        const key = `${date.getFullYear()}-${String(
+          date.getMonth() + 1,
+        ).padStart(2, '0')}`;
+
+        return key === selectedMonth;
+      });
+    }
+
+    // Sort by date
+    if (dateSort) {
+      result.sort((a, b) => {
+        const dateA = getAnnouncementDate(a)?.getTime() || 0;
+        const dateB = getAnnouncementDate(b)?.getTime() || 0;
+
+        return dateSort === 'newest'
+          ? dateB - dateA
+          : dateA - dateB;
+      });
+    }
+
+    // Alphabetical sorting
+    if (alphabetSort) {
+      result.sort((a, b) => {
+        const comparison = String(a.title || '').localeCompare(
+          String(b.title || ''),
+          undefined,
+          {sensitivity: 'base'},
+        );
+
+        return alphabetSort === 'az'
+          ? comparison
+          : -comparison;
+      });
+    }
+
+    return result;
+  })();
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchText('');
+    setSelectedMonth('');
+    setDateSort('');
+    setAlphabetSort('');
+    setFilterModalType(null);
+  };
+
+  // Filter popup options
+  const getFilterOptions = () => {
+    if (filterModalType === 'date') {
+      return [
+        {label: 'None', value: ''},
+        ...Array.from(monthOptions),
+      ];
+    }
+
+    if (filterModalType === 'sort') {
+      return [
+        {label: 'None', value: ''},
+        {label: 'Newest First', value: 'newest'},
+        {label: 'Oldest First', value: 'oldest'},
+      ];
+    }
+
+    if (filterModalType === 'alphabet') {
+      return [
+        {label: 'None', value: ''},
+        {label: 'A-Z', value: 'az'},
+        {label: 'Z-A', value: 'za'},
+      ];
+    }
+
+    return [];
+  };
+
+  // Selected filter label
+  const getSelectedFilterLabel = type => {
+    if (type === 'date') {
+      return selectedMonth
+        ? Array.from(monthOptions).find(
+            option => option.value === selectedMonth,
+          )?.label || 'None'
+        : 'None';
+    }
+
+    if (type === 'sort') {
+      return dateSort === 'newest'
+        ? 'Newest First'
+        : dateSort === 'oldest'
+          ? 'Oldest First'
+          : 'None';
+    }
+
+    return alphabetSort === 'az'
+      ? 'A-Z'
+      : alphabetSort === 'za'
+        ? 'Z-A'
+        : 'None';
+  };
+
+  // Select filter option
+  const selectFilterOption = value => {
+    if (filterModalType === 'date') {
+      setSelectedMonth(value);
+    }
+
+    if (filterModalType === 'sort') {
+      setDateSort(value);
+    }
+
+    if (filterModalType === 'alphabet') {
+      setAlphabetSort(value);
+    }
+
+    setFilterModalType(null);
+  };
+
   // Read More / Read Less
   const toggleDescription = id => {
     setExpandedDescriptions(current => ({
@@ -133,6 +317,7 @@ const AnnouncementsListing = ({navigation}) => {
           'User email not found. Please login again.',
         );
       }
+
       return;
     }
 
@@ -212,6 +397,7 @@ const AnnouncementsListing = ({navigation}) => {
         'Access denied',
         'Only admins can edit announcements.',
       );
+
       return;
     }
 
@@ -220,6 +406,7 @@ const AnnouncementsListing = ({navigation}) => {
         'Required fields',
         'Please enter both title and description.',
       );
+
       return;
     }
 
@@ -305,6 +492,7 @@ const AnnouncementsListing = ({navigation}) => {
         'Access denied',
         'Only admins can delete announcements.',
       );
+
       return;
     }
 
@@ -404,6 +592,7 @@ const AnnouncementsListing = ({navigation}) => {
         'Download failed',
         'Media URL is not available.',
       );
+
       return;
     }
 
@@ -605,7 +794,7 @@ const AnnouncementsListing = ({navigation}) => {
                     />
                   ) : (
                     <Text
-                    allowFontScaling={false}
+                      allowFontScaling={false}
                       style={styles.downloadButtonText}>
                       ↓ Download
                     </Text>
@@ -644,7 +833,8 @@ const AnnouncementsListing = ({navigation}) => {
 
         {/* Description */}
         <View style={styles.descriptionWrapper}>
-          <Text allowFontScaling={false}
+          <Text
+            allowFontScaling={false}
             style={styles.hiddenDescription}
             onTextLayout={event => {
               const hasMoreThanThreeLines =
@@ -708,11 +898,11 @@ const AnnouncementsListing = ({navigation}) => {
               }>
 
               <Text allowFontScaling={false} style={styles.likeText}>
-                <Text allowFontScaling={false} style={{ color: 'red' }}>
+                <Text allowFontScaling={false} style={{color: 'red'}}>
                   {liked ? '♥' : '♡'}
                 </Text>
                 {' '}{liked ? 'Liked' : 'Like'}
-              </Text> 
+              </Text>
             </TouchableOpacity>
 
             <Text allowFontScaling={false} style={styles.likeCount}>
@@ -824,21 +1014,125 @@ const AnnouncementsListing = ({navigation}) => {
         </Text>
       </View>
 
+      {/* Search */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          allowFontScaling={false}
+          style={styles.searchInput}
+          value={searchText}
+          onChangeText={setSearchText}
+          placeholder="Search feed..."
+          placeholderTextColor="#8993A4"
+          returnKeyType="search"
+        />
+
+        {searchText.length > 0 && (
+          <TouchableOpacity
+            style={styles.searchClearButton}
+            onPress={() => setSearchText('')}>
+            <Text allowFontScaling={false} style={styles.searchClearText}>
+              ✕
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Filter controls */}
+      <View style={styles.filterRow}>
+        <TouchableOpacity
+          style={styles.filterButton}
+          activeOpacity={0.75}
+          onPress={() => setFilterModalType('date')}>
+          <Text allowFontScaling={false} style={styles.filterButtonLabel}>
+            Date Range
+          </Text>
+
+          <View style={styles.filterValueRow}>
+            <Text
+              allowFontScaling={false}
+              style={styles.filterButtonValue}
+              numberOfLines={1}>
+              {getSelectedFilterLabel('date')}
+            </Text>
+
+            <Text allowFontScaling={false} style={styles.filterArrow}>
+              ⌄
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.filterButton}
+          activeOpacity={0.75}
+          onPress={() => setFilterModalType('sort')}>
+          <Text allowFontScaling={false} style={styles.filterButtonLabel}>
+            Sort by Date
+          </Text>
+
+          <View style={styles.filterValueRow}>
+            <Text
+              allowFontScaling={false}
+              style={styles.filterButtonValue}
+              numberOfLines={1}>
+              {getSelectedFilterLabel('sort')}
+            </Text>
+
+            <Text allowFontScaling={false} style={styles.filterArrow}>
+              ⌄
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.filterButton}
+          activeOpacity={0.75}
+          onPress={() => setFilterModalType('alphabet')}>
+          <Text allowFontScaling={false} style={styles.filterButtonLabel}>
+            Alphabetical
+          </Text>
+
+          <View style={styles.filterValueRow}>
+            <Text
+              allowFontScaling={false}
+              style={styles.filterButtonValue}
+              numberOfLines={1}>
+              {getSelectedFilterLabel('alphabet')}
+            </Text>
+
+            <Text allowFontScaling={false} style={styles.filterArrow}>
+              ⌄
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      {/* Clear Filter */}
+      <TouchableOpacity
+        style={styles.clearFilterButton}
+        activeOpacity={0.7}
+        onPress={clearFilters}>
+        <Text allowFontScaling={false} style={styles.clearFilterText}>
+          Clear Filter
+        </Text>
+      </TouchableOpacity>
+
       {/* Announcements */}
       <FlatList
-        data={announcements}
+        data={filteredAnnouncements}
         keyExtractor={item =>
           String(item.id)
         }
         renderItem={renderAnnouncement}
         contentContainerStyle={
-          announcements.length === 0
+          filteredAnnouncements.length === 0
             ? styles.emptyContainer
             : styles.list
         }
         ListEmptyComponent={
           <Text allowFontScaling={false} style={styles.emptyText}>
-            No announcements available.
+            {announcements.length === 0
+              ? 'No announcements available.'
+              : 'No announcements match your search or filters.'}
           </Text>
         }
         refreshControl={
@@ -851,6 +1145,78 @@ const AnnouncementsListing = ({navigation}) => {
           />
         }
       />
+
+      {/* Filter Options Modal */}
+      <Modal
+        visible={!!filterModalType}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setFilterModalType(null)}>
+
+        <TouchableOpacity
+          style={styles.filterModalOverlay}
+          activeOpacity={1}
+          onPress={() => setFilterModalType(null)}>
+
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.filterModalCard}
+            onPress={() => {}}>
+
+            <Text allowFontScaling={false} style={styles.filterModalTitle}>
+              {filterModalType === 'date'
+                ? 'Date Range'
+                : filterModalType === 'sort'
+                  ? 'Sort by Date'
+                  : 'Alphabetical Sort'}
+            </Text>
+
+            <ScrollView
+              style={styles.filterOptionsList}
+              keyboardShouldPersistTaps="handled">
+
+              {getFilterOptions().map(option => {
+                const selectedValue =
+                  filterModalType === 'date'
+                    ? selectedMonth
+                    : filterModalType === 'sort'
+                      ? dateSort
+                      : alphabetSort;
+
+                const isSelected = selectedValue === option.value;
+
+                return (
+                  <TouchableOpacity
+                    key={`${filterModalType}-${option.value || 'none'}`}
+                    style={styles.filterOption}
+                    activeOpacity={0.7}
+                    onPress={() =>
+                      selectFilterOption(option.value)
+                    }>
+
+                    <Text
+                      allowFontScaling={false}
+                      style={[
+                        styles.filterOptionText,
+                        isSelected && styles.selectedFilterOptionText,
+                      ]}>
+                      {option.label}
+                    </Text>
+
+                    {isSelected && (
+                      <Text
+                        allowFontScaling={false}
+                        style={styles.filterSelectedMark}>
+                        ✓
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
 
       {/* Image Zoom Modal */}
       <Modal
@@ -998,7 +1364,6 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
@@ -1022,6 +1387,147 @@ const styles = StyleSheet.create({
     color: '#000000',
     width: '75%',
     textAlign: 'center',
+  },
+
+  // Search styles
+  searchContainer: {
+    minHeight: 46,
+    borderWidth: 1,
+    borderColor: '#D5D9E0',
+    borderRadius: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    marginBottom: 12,
+    backgroundColor: '#FFFFFF',
+  },
+
+  searchInput: {
+    flex: 1,
+    paddingVertical: 10,
+    color: '#000000',
+    fontSize: 14,
+  },
+
+  searchClearButton: {
+    padding: 5,
+  },
+
+  searchClearText: {
+    color: '#666666',
+    fontSize: 16,
+  },
+
+  // Filter styles
+  filterRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 5,
+  },
+
+  filterButton: {
+    flex: 1,
+    minWidth: 0,
+    borderWidth: 1,
+    borderColor: '#D5D9E0',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    backgroundColor: '#FFFFFF',
+  },
+
+  filterButtonLabel: {
+    fontSize: 11,
+    color: '#68778D',
+    marginBottom: 5,
+    fontWeight: '500',
+  },
+
+  filterValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  filterButtonValue: {
+    flex: 1,
+    color: '#000000',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  filterArrow: {
+    color: '#505050',
+    fontSize: 17,
+    marginLeft: 3,
+  },
+
+  clearFilterButton: {
+    alignSelf: 'flex-end',
+    paddingVertical: 7,
+    paddingHorizontal: 2,
+    marginBottom: 8,
+  },
+
+  clearFilterText: {
+    color: 'red',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+
+  // Filter popup styles
+  filterModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+
+  filterModalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 13,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 8,
+    maxHeight: '70%',
+  },
+
+  filterModalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#000000',
+    marginBottom: 10,
+  },
+
+  filterOptionsList: {
+    flexGrow: 0,
+  },
+
+  filterOption: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E1E6EF',
+    paddingVertical: 10,
+  },
+
+  filterOptionText: {
+    color: '#344563',
+    fontSize: 15,
+  },
+
+  selectedFilterOptionText: {
+    color: '#000000',
+    fontWeight: '700',
+  },
+
+  filterSelectedMark: {
+    color: '#000000',
+    fontSize: 17,
+    fontWeight: '700',
+    marginLeft: 10,
   },
 
   list: {
